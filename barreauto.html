@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+
+body{
+margin:0;
+background:transparent;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+font-family:sans-serif;
+color:#333;
+}
+
+.label{
+margin-bottom:10px;
+font-weight:bold;
+}
+
+.container{
+
+height:360px;
+width:80px;
+
+background:rgba(200,200,200,0.15);
+
+border-radius:40px;
+
+overflow:hidden;
+
+position:relative;
+
+}
+
+.bar{
+
+position:absolute;
+bottom:0;
+width:100%;
+height:0%;
+
+background:linear-gradient(
+to top,
+#081d58,
+#123b9b,
+#3f8cff,
+#7ed0ff,
+#2ecc71
+);
+
+transition:height 0.5s linear;
+
+}
+
+.pulse{
+
+animation:pulse 1s infinite;
+
+}
+
+@keyframes pulse{
+
+0%{filter:brightness(1)}
+50%{filter:brightness(1.6)}
+100%{filter:brightness(1)}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="label" id="label">—</div>
+
+<div class="container">
+<div class="bar" id="bar"></div>
+</div>
+
+<script>
+
+const schedule=[
+
+["M1","08:10","09:05"],
+["M2","09:05","10:00"],
+["Récréation","10:00","10:15"],
+["M3","10:15","11:10"],
+["M4","11:10","12:05"],
+["Pause méridienne","12:05","13:35"],
+["S1","13:35","14:30"],
+["S2","14:30","15:00"],
+["Récréation","15:00","15:15"],
+["S3","15:40","16:35"],
+["S4","16:35","17:30"]
+
+]
+
+let lastSlot=null
+
+function toDate(t){
+
+let p=t.split(":")
+let d=new Date()
+
+d.setHours(p[0])
+d.setMinutes(p[1])
+d.setSeconds(0)
+
+return d
+
+}
+
+function update(){
+
+let now=new Date()
+
+for(let s of schedule){
+
+let name=s[0]
+
+let start=toDate(s[1])
+let end=toDate(s[2])
+
+if(now>=start && now<=end){
+
+document.getElementById("label").innerText=name
+
+let duration=end-start
+let elapsed=now-start
+
+let percent=(elapsed/duration)*100
+
+document.getElementById("bar").style.height=percent+"%"
+
+if(percent>95){
+
+document.getElementById("bar").classList.add("pulse")
+
+}else{
+
+document.getElementById("bar").classList.remove("pulse")
+
+}
+
+if(percent>=100 && lastSlot!==name){
+
+lastSlot=name
+
+window.parent.postMessage(
+{event:"slotEnd",slot:name},
+"*"
+)
+
+}
+
+return
+
+}
+
+}
+
+document.getElementById("bar").style.height="0%"
+document.getElementById("label").innerText=""
+
+}
+
+setInterval(update,1000)
+
+</script>
+
+</body>
+</html>
